@@ -1,6 +1,6 @@
 # Icarus Cairn Atlas
 
-A map of your named stone cairns for the Steam game **Icarus**, built as a [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
+A map marker mod for the Steam game **Icarus** that shows the stone cairns you name as custom markers on a full map, built as a [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
 
 - Build the game's own stone cairn, give it any name, such as "Big cave by the lake", and it shows on a full map with that name.
 - Shows you and the other players near you in your in-game colours.
