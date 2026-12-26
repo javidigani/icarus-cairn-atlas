@@ -2,6 +2,8 @@
 
 A map marker mod for the Steam game **Icarus** that shows the stone cairns you name as custom markers on a full map, built as a [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
 
+**For players who love Icarus but can't play it every day.** These mods don't play the game for you. They get you back into it faster. This one helps you **find your way**. Exploring is still up to you: it never reveals a part of the map you haven't been to.
+
 - Build the game's own stone cairn, give it any name, such as "Big cave by the lake", and it shows on a full map with that name.
 - Shows you and the other players near you in your in-game colours.
 - Respects the game's fog of war: places you haven't explored stay dark, and cairns there stay hidden.
