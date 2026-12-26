@@ -1,0 +1,135 @@
+# Icarus Cairn Atlas
+
+A map of your named stone cairns for the Steam game **Icarus**, built as a [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
+
+- Build the game's own stone cairn, give it any name, such as "Big cave by the lake", and it shows on a full map with that name.
+- Shows you and the other players near you in your in-game colours.
+- Respects the game's fog of war: places you haven't explored stay dark, and cairns there stay hidden.
+- Remembers the named cairns you have seen, per prospect, also when you are far away from them.
+- The game itself saves and shares the names, so friends with the mod see the same markers, and the names survive without it.
+- Can also show the cairns on [Icarus Minimap](https://github.com/javidigani/icarus-minimap), if you have it (optional).
+
+It only reads game state. It does not change any game file or save data. It writes two files of its own, `cairns.txt` and `fog.png`, in the mod's folder.
+
+## Install with an AI agent
+
+If you use an AI coding agent that can work with files on your PC (for example Claude Code), paste this prompt into it:
+
+```text
+Install the Icarus cairn atlas mod from https://github.com/javidigani/icarus-cairn-atlas on
+this Windows PC, following the "Manual install" steps in its README.
+
+1. Find my Icarus install through Steam (check every Steam library folder listed in
+   steamapps\libraryfolders.vdf). The target folder is
+   <library>\steamapps\common\Icarus\Icarus\Binaries\Win64.
+2. If UE4SS is not already there (no dwmapi.dll and ue4ss folder in Win64), download the
+   stable UE4SS v4.0.0 zip (UE4SS_v4.0.0.zip, not the zDEV one) from
+   https://github.com/UE4SS-RE/RE-UE4SS/releases and extract dwmapi.dll and the ue4ss
+   folder into Win64.
+3. Copy the IcarusCairnAtlas folder from the repository into Win64\ue4ss\Mods\, keeping
+   its enabled.txt file. If an older copy of this mod is already there, replace its files
+   but keep its cairns.txt, which holds the cairns I have found.
+4. Apart from replacing an older copy of this mod, only add new files. Don't change, move
+   or delete any existing game file, and don't touch my save data.
+5. Before each step, tell me what you will download or copy and where, and wait for my OK.
+   At the end, list every file you added so I can remove them later.
+```
+
+Then start Icarus and load into a prospect. Check the agent's steps before you approve them, as you would with any download.
+
+## Manual install
+
+No mod manager is needed (no Vortex, no Icarus Mod Manager). You only copy UE4SS and this mod folder into the game's `Win64` folder by hand.
+
+1. Download the **stable UE4SS v4.0.0** release (the `UE4SS_v4.0.0` zip, not the `zDEV` one) from
+   https://github.com/UE4SS-RE/RE-UE4SS/releases
+2. Extract `dwmapi.dll` and the `ue4ss` folder into
+   `<Steam library>\steamapps\common\Icarus\Icarus\Binaries\Win64`.
+   These are new files; no existing game file is changed.
+3. Copy the `IcarusCairnAtlas` folder from this repository into
+   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusCairnAtlas\Scripts\main.lua`.
+   The `enabled.txt` file inside it turns the mod on. When updating, keep your `cairns.txt`.
+4. Start Icarus and load into a prospect. Wait about 30 seconds, then press F5. The map opens with "CAIRN ATLAS" at the top.
+
+A dedicated server needs nothing installed.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| F5 | Open or close the atlas (a game menu also closes it) |
+| Ctrl+F5 | Show or hide the cairns on the minimap, if you have that mod |
+
+To use another key, change `ATLAS_KEY` near the top of `Scripts/main.lua`. Pick one the game doesn't use: F3, for
+example, is the game's Take Screenshot key and makes it freeze for a moment.
+
+### Naming cairns
+
+Unnamed cairns stay hidden, and so do cairns still called by the default name ("Waystone" in English).
+Open a cairn in the game to name it. Clear the name to take it off the map. Only cairns that are placed in the world count, not ones you carry.
+
+### Remembered cairns
+
+A dedicated server only sends cairns within about 1 km of you, so the mod keeps the named cairns you have seen
+in `cairns.txt`. It forgets one when you come near and it is gone. Delete that file to forget them all.
+
+### Fog of war
+
+The atlas clears around the places you have explored, with a soft edge modelled on the game's own map, and updates as you explore.
+If the mod can't read what you have explored, the whole map stays dark.
+
+## Works with Icarus Minimap (optional)
+
+If a version of [Icarus Minimap](https://github.com/javidigani/icarus-minimap) that shares its position is installed too,
+the same cairns appear on it. Neither mod needs the other.
+
+## Uninstall
+
+Delete the `IcarusCairnAtlas` folder. That also deletes the list of cairns you have seen. The cairns and their names stay in the game.
+To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+
+## Troubleshooting
+
+Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusCairnAtlas]`.
+
+| Message | What it means |
+| --- | --- |
+| `no map data for ...` | The atlas doesn't know this map, so it doesn't open there |
+| `The map stays covered` | The game's record of explored places isn't there yet. If the map is still dark after a minute, it couldn't be read |
+| `drawing the fog failed` | The fog image couldn't be made or loaded. The map stays as dark as it was |
+| `no minimap that shares its position yet` | Normal without Icarus Minimap. With it, that version doesn't share its position |
+
+## Files
+
+| Path | What it does |
+| --- | --- |
+| `Scripts/main.lua` | Entry point: reads game state, timers, key binds |
+| `Scripts/cairns.lua` | Finds named cairns and remembers them |
+| `Scripts/atlas.lua` | Builds and draws the full map |
+| `Scripts/fog.lua`, `Scripts/png.lua` | Reads what you have explored and draws the fog as an image |
+| `Scripts/minimap.lua` | Draws the cairns on Icarus Minimap (optional) |
+| `Scripts/players.lua`, `Scripts/identity.lua` | Players and their colours |
+| `Scripts/mapdata.lua` | Map bounds and texture paths per map |
+| `Scripts/tracker.lua` | Keeps track of game objects without repeated scans |
+| `Scripts/ui.lua` | Shared drawing helpers |
+| `cairns.txt`, `fog.png` | Written by the mod while you play |
+
+Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player and on a dedicated server.
+
+## How does this mod control performance impact and lag?
+
+Icarus can lag on its own, so this mod is built to stay out of the way:
+
+- **Client-side only.** It runs on your PC and sends nothing to the server or other players. It can't add server lag or network traffic.
+- **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod scans when a map loads, to find existing cairns and the game's map data. After that the game tells it when new ones appear, and it looks them up by name.
+- **Cairns are read once a second.** Never per frame. `cairns.txt` is only written when you join a prospect or a named cairn changes.
+- **The atlas is built ahead of time.** After you join, it is put together in small steps and kept hidden, so F5 only has to show it. In a test on Olympus this took 13 ms in total, and the slowest step took 1 ms. The map uses the game's own textures.
+- **The fog is drawn in small steps.** Reading and drawing it takes about 3 ms at a time, ten times a second. The image is redrawn only when you have explored something new, and at most every 5 seconds. Loading it took 5 ms in the same test.
+- **Light work while the atlas is open.** It updates ten times a second, not every frame.
+- **Little work while it is closed.** Each frame it only checks whether there is something to show. Cairns on the minimap follow it every frame, but only while the minimap shows and there are cairns to draw.
+- **Read-only.** It never changes game state or save data.
+- **Optional extras can be turned off.** Ctrl+F5 turns the cairns on the minimap off. To start with them off, set `onMinimap = false` in `Scripts/main.lua`.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
