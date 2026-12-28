@@ -11,7 +11,7 @@ A map marker mod for the Steam game **Icarus** that shows the stone cairns you n
 - The game itself saves and shares the names, so friends with the mod see the same markers, and the names survive without it.
 - Can also show the cairns on [Icarus Minimap](https://github.com/javidigani/icarus-minimap), if you have it (optional).
 
-It only reads game state. It does not change any game file or save data. It writes two files of its own, `cairns.txt` and `fog.png`, in the mod's folder.
+It only reads game state. It does not change any game file or save data. It writes three files of its own: `IcarusCairnAtlas_cairns.txt` and `IcarusCairnAtlas_settings.txt` in `ue4ss\Mods`, and `fog.png` in the mod's folder.
 
 ## Install with an AI agent
 
@@ -29,8 +29,9 @@ this Windows PC, following the "Manual install" steps in its README.
    https://github.com/UE4SS-RE/RE-UE4SS/releases and extract dwmapi.dll and the ue4ss
    folder into Win64.
 3. Copy the IcarusCairnAtlas folder from the repository into Win64\ue4ss\Mods\, keeping
-   its enabled.txt file. If an older copy of this mod is already there, replace its files
-   but keep its cairns.txt, which holds the cairns I have found.
+   its enabled.txt file. If an older copy of this mod is already there, copy over it
+   and don't delete anything: a cairns.txt inside it holds the cairns I have found. Keep the
+   IcarusCairnAtlas_*.txt files in Mods too.
 4. Apart from replacing an older copy of this mod, only add new files. Don't change, move
    or delete any existing game file, and don't touch my save data.
 5. Before each step, tell me what you will download or copy and where, and wait for my OK.
@@ -50,10 +51,16 @@ No mod manager is needed (no Vortex, no Icarus Mod Manager). You only copy UE4SS
    These are new files; no existing game file is changed.
 3. Copy the `IcarusCairnAtlas` folder from this repository into
    `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusCairnAtlas\Scripts\main.lua`.
-   The `enabled.txt` file inside it turns the mod on. When updating, keep your `cairns.txt`.
+   The `enabled.txt` file inside it turns the mod on.
 4. Start Icarus and load into a prospect. Wait about 30 seconds, then press F5. The map opens with "CAIRN ATLAS" at the top.
 
 A dedicated server needs nothing installed.
+
+### Updating
+
+Close Icarus and replace the mod's folder with the new one. Your cairns and settings are kept beside it, in the `IcarusCairnAtlas_*.txt` files in `ue4ss\Mods`.
+
+If the old folder still has a `cairns.txt` in it, copy the new folder over the old one instead of deleting it first. The mod moves that file out the next time the game starts.
 
 ## Controls
 
@@ -62,7 +69,7 @@ A dedicated server needs nothing installed.
 | F5 | Open or close the atlas (a game menu also closes it) |
 | Ctrl+F5 | Show or hide the cairns on the minimap, if you have that mod |
 
-To use another key, change `ATLAS_KEY` near the top of `Scripts/main.lua`. Pick one the game doesn't use: F3, for
+To use another key, change `KEY` in `ue4ss\Mods\IcarusCairnAtlas_settings.txt` and restart the game. The file appears after the first start. Pick one the game doesn't use: F3, for
 example, is the game's Take Screenshot key and makes it freeze for a moment.
 
 ### Naming cairns
@@ -73,7 +80,7 @@ Open a cairn in the game to name it. Clear the name to take it off the map. Only
 ### Remembered cairns
 
 A dedicated server only sends cairns within about 1 km of you, so the mod keeps the named cairns you have seen
-in `cairns.txt`. It forgets one when you come near and it is gone. Delete that file to forget them all.
+in `ue4ss\Mods\IcarusCairnAtlas_cairns.txt`. It forgets one when you come near and it is gone. Delete that file to forget them all.
 
 ### Fog of war
 
@@ -114,7 +121,9 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusCairnAtlas]`
 | `Scripts/mapdata.lua` | Map bounds and texture paths per map |
 | `Scripts/tracker.lua` | Keeps track of game objects without repeated scans |
 | `Scripts/ui.lua` | Shared drawing helpers |
-| `cairns.txt`, `fog.png` | Written by the mod while you play |
+| `Scripts/keep.lua`, `Scripts/options.lua` | Keep your cairns and settings outside the mod's folder |
+| `fog.png` | Written by the mod while you play |
+| `IcarusCairnAtlas_cairns.txt`, `IcarusCairnAtlas_settings.txt` | In `ue4ss\Mods`: the cairns you have seen, and your settings |
 
 Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player and on a dedicated server.
 
@@ -124,13 +133,13 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 
 - **Client-side only.** It runs on your PC and sends nothing to the server or other players. It can't add server lag or network traffic.
 - **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod scans when a map loads, to find existing cairns and the game's map data. After that the game tells it when new ones appear, and it looks them up by name.
-- **Cairns are read once a second.** Never per frame. `cairns.txt` is only written when you join a prospect or a named cairn changes.
+- **Cairns are read once a second.** Never per frame. The cairns file is only written when you join a prospect or a named cairn changes.
 - **The atlas is built ahead of time.** After you join, it is put together in small steps and kept hidden, so F5 only has to show it. In a test on Olympus this took 13 ms in total, and the slowest step took 1 ms. The map uses the game's own textures.
 - **The fog is drawn in small steps.** Reading and drawing it takes about 3 ms at a time, ten times a second. The image is redrawn only when you have explored something new, and at most every 5 seconds. Loading it took 5 ms in the same test.
 - **Light work while the atlas is open.** It updates ten times a second, not every frame.
 - **Little work while it is closed.** Each frame it only checks whether there is something to show. Cairns on the minimap follow it every frame, but only while the minimap shows and there are cairns to draw.
 - **Read-only.** It never changes game state or save data.
-- **Optional extras can be turned off.** Ctrl+F5 turns the cairns on the minimap off. To start with them off, set `onMinimap = false` in `Scripts/main.lua`.
+- **Optional extras can be turned off.** Ctrl+F5 turns the cairns on the minimap off. To start with them off, set `CAIRNS_ON_MINIMAP = false` in `IcarusCairnAtlas_settings.txt`.
 
 ## License
 

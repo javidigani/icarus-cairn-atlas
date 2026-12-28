@@ -4,11 +4,11 @@
 -- Works on its own. If the Icarus Minimap mod is installed, the cairns show there too.
 -- It only reads game state. It changes nothing in the game.
 
--- Show the cairns on the minimap mod, if installed. Ctrl+F5 toggles it in game.
-local onMinimap = true
-
--- The key that opens the atlas (Ctrl plus the same key is the minimap toggle).
-local ATLAS_KEY = Key.F5        -- a key that Icarus does not use by default
+-- What a player can change, in IcarusCairnAtlas_settings.txt in ue4ss\Mods (options.lua).
+local OPTIONS = {
+    { "KEY", "F5", "The key that opens the atlas: F1-F12 or a letter. Ctrl plus the same key shows or hides the cairns on Icarus Minimap." },
+    { "CAIRNS_ON_MINIMAP", true, "Show the cairns on Icarus Minimap when you start, if you have that mod: true or false." },
+}
 
 local Cairns = require("cairns")
 local Atlas = require("atlas")
@@ -19,16 +19,23 @@ local Identity = require("identity")
 local Fog = require("fog")
 local MapData = require("mapdata")
 local Tracker = require("tracker")
+local Keep = require("keep")
+local Options = require("options")
 
 local function log(msg) print("[IcarusCairnAtlas] " .. msg .. "\n") end
-Cairns.log, UI.log, Tracker.log, Identity.log, Fog.log = log, log, log, log, log
+Cairns.log, UI.log, Tracker.log, Identity.log, Fog.log, Keep.log, Options.log = log, log, log, log, log, log, log
 
 local function modDir()
     local src = debug.getinfo(1, "S").source:gsub("^@", "")
     return src:match("^(.*)[/\\][Ss]cripts[/\\]") or "."
 end
-Cairns.file = modDir() .. "\\cairns.txt"
+Cairns.file, Cairns.oldFile = Keep.path(modDir(), "cairns.txt"), modDir() .. "/cairns.txt"
+Keep.find(Cairns.file, Cairns.oldFile)      -- moves an older version's file out at once
 Atlas.fogFile = modDir() .. "\\fog.png"
+
+local cfg = Options.load(modDir(), OPTIONS)
+if not Key[cfg.KEY] then log("unknown KEY in the settings: " .. cfg.KEY .. ", using F5"); cfg.KEY = "F5" end
+local onMinimap = cfg.CAIRNS_ON_MINIMAP
 
 local open = false
 local marks = {}
@@ -135,11 +142,11 @@ else
     LoopInGameThreadWithDelay(16, everyFrame)
 end
 
-RegisterKeyBind(ATLAS_KEY, function() open = not open end)
+RegisterKeyBind(Key[cfg.KEY], function() open = not open end)
 
-RegisterKeyBind(ATLAS_KEY, { ModifierKey.CONTROL }, function()
+RegisterKeyBind(Key[cfg.KEY], { ModifierKey.CONTROL }, function()
     onMinimap = not onMinimap
     log("cairns on the minimap " .. (onMinimap and "ON" or "OFF"))
 end)
 
-log("loaded (F5 opens the atlas)")
+log("loaded (" .. cfg.KEY .. " opens the atlas)")
