@@ -22,7 +22,7 @@ local CURVE = { { 2.25, 0 }, { 2.75, 0.12 }, { 3.25, 0.5 }, { 3.75, 0.77 }, { 4.
 local REACH = CURVE[#CURVE][1]
 local CAIRN_LIMIT = 0.5       -- cairns in fog darker than this are hidden
 
-Tracker.add("maps", "/Script/Icarus.MapManagerBase", "MapManagerBase")
+Tracker.add("maps", "/Script/Icarus.MapManagerBase", "/Script/Icarus.MapManagerBase", "MapManagerBase")
 
 local s = nil                 -- state for the current world, see reset()
 local logged = {}
@@ -137,7 +137,7 @@ end
 function Fog.tick(info, m)
     if not s or s.worldId ~= info.worldId then reset(info.worldId) end
     local found = false
-    Tracker.each("maps", function(manager)
+    Tracker.each("maps", info.pc, function(manager)
         if found then return end
         found = true
         local ok, err = pcall(readRows, manager, m)

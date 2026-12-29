@@ -1,12 +1,16 @@
--- Keeps lists of game objects by their path name instead of by reference.
--- The game tells us (NotifyOnNewObject) whenever one is created, and each use looks
--- the object up again by name (a cheap hash lookup). Objects the game has deleted
--- simply aren't found any more, so we never touch freed memory, and we never need
--- to scan every object in the game (FindAllOf), which is what causes hitches.
+-- Finds the living game objects of a class. The game tells us (NotifyOnNewObject) whenever one
+-- is created. From then on the game is asked for its own list of living actors of that class,
+-- which is quick. So there is no need to scan every object in the game (FindAllOf), and no
+-- object is kept between calls, because the game can free it and touching a freed one crashes.
+--
+-- If the game's list can't be used, objects are looked up by name instead. That is quick
+-- for a living object, but looking up a deleted one stops the game for about 50 ms.
 
 local Tracker = { log = function(_) end }
 
-local lists = {}   -- key -> { names = {path=true}, filter = fn, short = "ClassName", version = n }
+local lists = {}   -- key -> { names = {path=true}, class = path, filter = fn, short = "ClassName" }
+local works = nil      -- the game's lists can be used. nil: not tried yet
+local wrapped = false  -- list entries are parameters, with the object inside
 
 local function valid(o) return o ~= nil and o.IsValid ~= nil and o:IsValid() end
 
@@ -24,20 +28,44 @@ local function consider(list, obj)
     local okP, path = pcall(pathOf, obj)
     if not okP or not path or path:find("Default__", 1, true) then return end
     if list.filter and not list.filter(className(obj), path) then return end
-    if not list.names[path] then
-        list.names[path] = true
-        list.version = list.version + 1
-        list.changedAt = os.time()
-    end
+    list.names[path] = true
 end
 
--- key: name of the list. classPath: native class to watch, e.g. "/Script/Icarus.BuildingBase".
--- short: class name for the one-off seed scan. filter(className, path): optional.
-function Tracker.add(key, classPath, short, filter)
-    local list = { names = {}, filter = filter, short = short, version = 0, changedAt = 0 }
+-- The living actors of a class, as the game lists them. context: any object in the world.
+local function ask(context, class)
+    local out = {}
+    StaticFindObject("/Script/Engine.Default__GameplayStatics"):GetAllActorsOfClass(context, class, out)
+    out = out.OutActors or out
+    if type(out) == "table" then return out end
+    local list = {}
+    out:ForEach(function(i, entry) list[i] = entry end)
+    return list
+end
+
+-- Tries the lists with a class that always has an actor: the player's controller.
+local function try(controller)
+    local ok, err = pcall(function()
+        local me = controller:GetAddress()
+        for _, entry in ipairs(ask(controller, StaticFindObject("/Script/Engine.PlayerController"))) do
+            wrapped = tostring(entry:type()):find("UnrealParam") ~= nil
+            local actor = entry
+            if wrapped then actor = entry:get() end
+            if actor:GetAddress() == me then return end
+        end
+        error("the list doesn't hold the controller")
+    end)
+    works = ok
+    Tracker.log(ok and "actor lists: from the game" or "actor lists: by name, because: " .. tostring(err))
+end
+
+-- key: name of the list. watch: native class to watch, e.g. "/Script/Icarus.Deployable".
+-- class: path of the class to list. short: its name for the one-off seed scan.
+-- filter(className, path): optional, picks the wanted class among the watched ones.
+function Tracker.add(key, watch, class, short, filter)
+    local list = { names = {}, class = class, filter = filter, short = short }
     lists[key] = list
-    local ok, err = pcall(NotifyOnNewObject, classPath, function(obj) pcall(consider, list, obj) end)
-    if not ok then Tracker.log("tracker: cannot watch " .. classPath .. ": " .. tostring(err)) end
+    local ok, err = pcall(NotifyOnNewObject, watch, function(obj) pcall(consider, list, obj) end)
+    if not ok then Tracker.log("tracker: cannot watch " .. watch .. ": " .. tostring(err)) end
 end
 
 -- One full scan to pick up objects that existed before we started watching
@@ -50,32 +78,31 @@ function Tracker.seed(key)
     end
 end
 
--- Calls fn(obj) for every tracked object that still exists, found fresh by name.
--- Names of objects that no longer exist are dropped.
-function Tracker.each(key, fn)
-    local list = lists[key]
-    if not list then return end
-    local gone = nil
+local function eachByName(list, fn)
     for path in pairs(list.names) do
         local obj = StaticFindObject(path)
-        if valid(obj) then fn(obj) else gone = gone or {}; gone[#gone + 1] = path end
-    end
-    if gone then
-        for _, p in ipairs(gone) do list.names[p] = nil end
-        list.version = list.version + 1
-        list.changedAt = os.time()
+        if valid(obj) then fn(obj) else list.names[path] = nil end
     end
 end
 
-function Tracker.version(key) return lists[key] and lists[key].version or 0 end
-function Tracker.changedAt(key) return lists[key] and lists[key].changedAt or 0 end
-function Tracker.count(key)
-    local n = 0
-    for _ in pairs(lists[key] and lists[key].names or {}) do n = n + 1 end
-    return n
+-- Calls fn(obj) for every living object of the list. controller: the local player's.
+function Tracker.each(key, controller, fn)
+    local list = lists[key]
+    -- None was ever created in this world. The class may not be loaded then, and
+    -- looking up something that isn't there is slow.
+    if not list or next(list.names) == nil then return end
+    if works == nil then try(controller) end
+    if not works then return eachByName(list, fn) end
+    local class = StaticFindObject(list.class)
+    if not valid(class) then list.names = {}; return end   -- unloaded, so no object is left
+    for _, entry in ipairs(ask(controller, class)) do
+        local actor = entry
+        if wrapped then actor = entry:get() end
+        if valid(actor) then fn(actor) end
+    end
 end
-function Tracker.clear(key)
-    if lists[key] then lists[key].names = {}; lists[key].version = lists[key].version + 1 end
-end
+
+-- Forgets everything, for a new world.
+function Tracker.clear(key) lists[key].names = {} end
 
 return Tracker

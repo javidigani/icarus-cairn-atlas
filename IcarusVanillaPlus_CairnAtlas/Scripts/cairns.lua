@@ -11,7 +11,8 @@ local GONE_SECONDS = 15       -- ...for this long (gives the server time to send
 local PICKED_UP_SECONDS = 2   -- the same, for a cairn that was there earlier in this session
 
 local CLASS = "BP_Stone_Cairn_C"
-local DEFAULT_OBJECT = "/Game/BP/Objects/World/Items/Deployables/Decorations/BP_Stone_Cairn.Default__BP_Stone_Cairn_C"
+local FOLDER = "/Game/BP/Objects/World/Items/Deployables/Decorations/BP_Stone_Cairn."
+local DEFAULT_OBJECT = FOLDER .. "Default__BP_Stone_Cairn_C"
 local ENGLISH_DEFAULT = "Waystone"   -- a new cairn's name, if the game's own default can't be read
 
 local Tracker = require("tracker")
@@ -19,7 +20,7 @@ local Keep = require("keep")
 
 local Cairns = { log = function(_) end, file = nil, oldFile = nil }
 
-Tracker.add("cairns", "/Script/Icarus.Deployable", CLASS, function(cls) return cls == CLASS end)
+Tracker.add("cairns", "/Script/Icarus.Deployable", FOLDER .. "BP_Stone_Cairn_C", CLASS, function(cls) return cls == CLASS end)
 
 local marks = {}              -- named cairns: { x, y, z, name, missingSince }
 local world, prospect = nil, nil
@@ -37,10 +38,11 @@ local function clean(s)
     return (s:gsub("[\0-\32\127]+", " "):gsub("^ ", ""):gsub(" $", ""))
 end
 
--- The name every new cairn starts with, in the game's language.
+-- The name every new cairn starts with, in the game's language. It can only be read while there
+-- is a cairn: without one the game may not have loaded it, and looking for it would be slow.
 local defaultName = nil
-local function isDefaultName(name)
-    if not defaultName then
+local function isDefaultName(name, cairnExists)
+    if not defaultName and cairnExists then
         local ok, s = pcall(function() return StaticFindObject(DEFAULT_OBJECT).Title:ToString() end)
         s = ok and type(s) == "string" and clean(s) or ""
         if s ~= "" then
@@ -139,17 +141,17 @@ local function loadRemembered()
     Cairns.log(string.format("cairns: prospect %s, %d remembered", prospect, n))
 end
 
-local function scan(px, py)
+local function scan(controller, px, py)
     local now, changed = os.time(), false
     local live = {}           -- marks whose cairn is loaded right now
-    Tracker.each("cairns", function(a)
+    Tracker.each("cairns", controller, function(a)
         local ok, x, y, z, name = pcall(function()
             local l = a:K2_GetActorLocation()
             return l.X, l.Y, l.Z, a.Title:ToString()
         end)
         if not ok then return logOnce("read", "cairns: could not read a cairn: " .. tostring(x)) end
         name = clean(name)
-        if isDefaultName(name) then name = "" end
+        if isDefaultName(name, true) then name = "" end
         if name ~= "" and not isPlaced(a, x, y, z, name) then return end
         local i, m = findMark(x, y, z)
         if name == "" then
@@ -187,7 +189,7 @@ end
 
 -- Reads all cairns once and returns the named ones: a list of { x, y, z, name }.
 -- Call it about once a second, not every frame.
-function Cairns.get(worldObj, map, px, py)
+function Cairns.get(controller, worldObj, map, px, py)
     local address = worldObj:GetAddress()
     if address ~= world then
         world, prospect, marks = address, nil, {}
@@ -202,7 +204,7 @@ function Cairns.get(worldObj, map, px, py)
         loadRemembered()
         save()
     end
-    scan(px, py)
+    scan(controller, px, py)
     return marks
 end
 
