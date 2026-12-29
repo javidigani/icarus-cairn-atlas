@@ -18,7 +18,7 @@ local ui = nil
 function Minimap.view()
     local text = ModRef:GetSharedVariable("IcarusMinimap.view")
     if type(text) ~= "string" then
-        UI.warnOnce("hint", "no minimap that shares its position yet, so cairns show only on the atlas (F5)")
+        UI.warnOnce("hint", "no minimap that shares its position yet, so cairns show only on the atlas")
         return nil
     end
     local on, left, top, size, metres = text:match("^(%d);([^;]+);([^;]+);([^;]+);([^;]+)")

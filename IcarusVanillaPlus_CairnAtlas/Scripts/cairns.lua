@@ -3,7 +3,7 @@
 -- is the cairn's own, saved and shared by the game, so everyone sees the same markers.
 --
 -- A dedicated server only sends cairns within about 1 km, so named cairns you have seen
--- are remembered per prospect in cairns.txt in the mod folder.
+-- are remembered per prospect in IcarusVanillaPlus_CairnAtlas_cairns.txt in ue4ss\Mods (keep.lua).
 
 local SAME_PLACE = 50         -- a cairn within 50 cm of a remembered one is the same cairn
 local GONE_RADIUS = 30000     -- forget a remembered cairn that is missing within 300 m of you...
@@ -15,8 +15,9 @@ local DEFAULT_OBJECT = "/Game/BP/Objects/World/Items/Deployables/Decorations/BP_
 local ENGLISH_DEFAULT = "Waystone"   -- a new cairn's name, if the game's own default can't be read
 
 local Tracker = require("tracker")
+local Keep = require("keep")
 
-local Cairns = { log = function(_) end, file = nil }
+local Cairns = { log = function(_) end, file = nil, oldFile = nil }
 
 Tracker.add("cairns", "/Script/Icarus.Deployable", CLASS, function(cls) return cls == CLASS end)
 
@@ -81,10 +82,11 @@ local function findMark(x, y, z)
     end
 end
 
--- cairns.txt: one line per cairn, "prospect <tab> x <tab> y <tab> z <tab> name".
+-- The file: one line per cairn, "prospect <tab> x <tab> y <tab> z <tab> name".
 local function readFile()
     local rows = {}
-    local fh = Cairns.file and io.open(Cairns.file, "r")
+    local name = Cairns.file and Keep.find(Cairns.file, Cairns.oldFile)
+    local fh = name and io.open(name, "r")
     if not fh then return rows end
     for line in fh:lines() do
         local p, x, y, z, name = line:match("^([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\r]+)")
