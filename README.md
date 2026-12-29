@@ -72,6 +72,8 @@ If the old folder still has a `cairns.txt` in it, copy the new folder over the o
 To use another key, change `KEY` in `ue4ss\Mods\IcarusCairnAtlas_settings.txt` and restart the game. The file appears after the first start. Pick one the game doesn't use: F3, for
 example, is the game's Take Screenshot key and makes it freeze for a moment.
 
+To explore a map and name cairns without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
+
 ### Naming cairns
 
 Unnamed cairns stay hidden, and so do cairns still called by the default name ("Waystone" in English).
@@ -112,6 +114,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusCairnAtlas]`
 
 | Path | What it does |
 | --- | --- |
+| `docs/` | Interactive simulation of the atlas, see [docs/README.md](docs/README.md) |
 | `Scripts/main.lua` | Entry point: reads game state, timers, key binds |
 | `Scripts/cairns.lua` | Finds named cairns and remembers them |
 | `Scripts/atlas.lua` | Builds and draws the full map |
