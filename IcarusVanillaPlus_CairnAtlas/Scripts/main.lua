@@ -27,6 +27,7 @@ local MapData = require("mapdata")
 local Tracker = require("tracker")
 local Keep = require("keep")
 local Options = require("options")
+local Bar = require("bar")
 
 local function log(msg) print("[IcarusVanillaPlus_CairnAtlas] " .. msg .. "\n") end
 Cairns.log, UI.log, Tracker.log, Identity.log, Fog.log, Keep.log, Options.log = log, log, log, log, log, log, log
@@ -141,6 +142,7 @@ end
 local function everyFrame()
     atlasTick()
     minimapTick()
+    Bar.tell(cfg.KEY, Atlas.isShown())
 end
 if EngineTickAvailable then
     LoopInGameThreadAfterFrames(1, everyFrame)

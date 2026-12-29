@@ -135,6 +135,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `docs/` | Interactive simulation of the atlas, see [docs/README.md](docs/README.md) |
 | `Scripts/main.lua` | Entry point: reads game state, timers, key binds |
 | `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
+| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar when to light this mod's icon |
 | `Scripts/cairns.lua` | Finds named cairns and remembers them |
 | `Scripts/atlas.lua` | Builds and draws the full map |
 | `Scripts/fog.lua`, `Scripts/png.lua` | Reads what you have explored and draws the fog as an image |
