@@ -62,6 +62,8 @@ A dedicated server needs nothing installed.
 | F5 | Open or close the atlas (a game menu also closes it) |
 | Ctrl+F5 | Show or hide the cairns on the minimap, if you have that mod |
 
+To explore a map and name cairns without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
+
 To use another key, change `ATLAS_KEY` near the top of `Scripts/main.lua`. Pick one the game doesn't use: F3, for
 example, is the game's Take Screenshot key and makes it freeze for a moment.
 
@@ -115,6 +117,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusCairnAtlas]`
 | `Scripts/tracker.lua` | Keeps track of game objects without repeated scans |
 | `Scripts/ui.lua` | Shared drawing helpers |
 | `cairns.txt`, `fog.png` | Written by the mod while you play |
+| `docs/` | Interactive simulation of the atlas, see [docs/README.md](docs/README.md) |
 
 Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player and on a dedicated server.
 
