@@ -92,7 +92,7 @@ LoopInGameThreadWithDelay(1000, function()
     local info = try("reading the game", gather)
     if not info then marks = {}; return end
     if not info.x then return end
-    marks = try("reading cairns", Cairns.get, info.world, info.map, info.x, info.y) or {}
+    marks = try("reading cairns", Cairns.get, info.pc, info.world, info.map, info.x, info.y) or {}
 end)
 
 -- Build the hidden atlas bit by bit after you join, so that F5 opens it at once.

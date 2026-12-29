@@ -154,7 +154,7 @@ Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player and on a dedicated s
 Icarus can lag on its own, so this mod is built to stay out of the way:
 
 - **Client-side only.** It runs on your PC and sends nothing to the server or other players. It can't add server lag or network traffic.
-- **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod scans when a map loads, to find existing cairns and the game's map data. After that the game tells it when new ones appear, and it looks them up by name.
+- **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod scans when a map loads, to find existing cairns and the game's map data. After that the game tells it when a new one appears, and gives it the list of the ones that exist.
 - **Cairns are read once a second.** Never per frame. The cairns file is only written when you join a prospect or a named cairn changes.
 - **The atlas is built ahead of time.** After you join, it is put together in small steps and kept hidden, so F5 only has to show it. In a test on Olympus this took 13 ms in total, and the slowest step took 1 ms. The map uses the game's own textures.
 - **The fog is drawn in small steps.** Reading and drawing it takes about 3 ms at a time, ten times a second. The image is redrawn only when you have explored something new, and at most every 5 seconds. Loading it took 5 ms in the same test.

@@ -27,13 +27,17 @@ function UI.construct(cls, outer, base)
     return StaticConstructObject(UI.class(cls), outer, FName(string.format("IcarusCairnAtlas_%s_%d", base, nameCounter)))
 end
 
+-- Loads first and looks it up afterwards, because looking up something that isn't loaded
+-- stops the game for 25 to 50 ms. Loading something that is already loaded is quick.
+local function loadAsset(path)
+    pcall(LoadAsset, path)
+    local obj = StaticFindObject(path)
+    return UI.valid(obj) and obj or nil
+end
+
 function UI.loadTexture(path)
-    local tex = StaticFindObject(path)
-    if not UI.valid(tex) then
-        pcall(LoadAsset, path)
-        tex = StaticFindObject(path)
-    end
-    if UI.valid(tex) then return tex end
+    local tex = loadAsset(path)
+    if tex then return tex end
     UI.warnOnce(path, "could not load " .. path)
 end
 
@@ -82,7 +86,7 @@ end
 local HEADING = { path = "/Game/Fonts/CARBONRegular_Font.CARBONRegular_Font", face = "Default" }
 local heading = nil     -- { path, face }
 function UI.headingFont()
-    if not heading and UI.valid(StaticFindObject(HEADING.path)) then heading = HEADING end
+    if not heading and loadAsset(HEADING.path) then heading = HEADING end
     if not heading then
         for _, tb in ipairs(FindAllOf("TextBlock") or {}) do
             pcall(function()
@@ -99,8 +103,8 @@ function UI.headingFont()
         if heading then UI.log("title font: " .. heading.path .. " " .. heading.face)
         else UI.warnOnce("font", "CARBON font not found, the title uses the default font"); return nil end
     end
-    local obj = StaticFindObject(heading.path)
-    if UI.valid(obj) then return obj, heading.face end
+    local obj = loadAsset(heading.path)
+    if obj then return obj, heading.face end
 end
 
 -- Shortens a name without cutting a UTF-8 character in half.
