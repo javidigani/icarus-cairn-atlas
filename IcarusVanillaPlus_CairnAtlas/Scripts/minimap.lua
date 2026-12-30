@@ -3,6 +3,9 @@
 --   "visible;left;top;size;metres"  (visible 0 or 1, place and size in widget units,
 --                                    metres shown across the map)
 -- Without it, nothing is drawn here and the atlas works as usual.
+-- The minimap's settings window has a checkbox for the cairns. It reads whether they are on from
+-- "IcarusVanillaPlus_CairnAtlas.onMinimap" (1 or 0) and writes "number;1" or "number;0" to
+-- "IcarusVanillaPlus_CairnAtlas.onMinimap.pick", with a new number for each click.
 
 local UI = require("ui")
 
@@ -25,6 +28,18 @@ function Minimap.view()
     left, top, size, metres = tonumber(left), tonumber(top), tonumber(size), tonumber(metres)
     if on ~= "1" or not (left and top and size and metres) or size <= 0 or metres <= 0 then return nil end
     return { left = left, top = top, size = size, metres = metres }
+end
+
+local ON = "IcarusVanillaPlus_CairnAtlas.onMinimap"
+local lastPick = ModRef:GetSharedVariable(ON .. ".pick")
+function Minimap.tell(on) ModRef:SetSharedVariable(ON, on and "1" or "0") end
+
+-- What was just chosen in the minimap's settings: true, false, or nil when nothing was.
+function Minimap.wanted()
+    local pick = ModRef:GetSharedVariable(ON .. ".pick")
+    if pick == lastPick then return nil end
+    lastPick = pick
+    return tostring(pick):match(";(%d)$") == "1"
 end
 
 function Minimap.isBuilt() return ui ~= nil end

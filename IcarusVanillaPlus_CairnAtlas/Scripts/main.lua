@@ -1,6 +1,6 @@
 -- IcarusVanillaPlus_CairnAtlas
 -- Turns the game's own stone cairns into map markers: give a cairn a name and it appears,
--- with that name, on an atlas map that F5 opens and closes.
+-- with that name, on an atlas map that the menu (F2) opens and closes.
 -- Works on its own. If the Icarus Minimap mod is installed, the cairns show there too.
 -- It only reads game state. It changes nothing in the game.
 
@@ -12,8 +12,7 @@ end
 
 -- What a player can change, in IcarusVanillaPlus_CairnAtlas_settings.txt in ue4ss\Mods (options.lua).
 local OPTIONS = {
-    { "KEY", "F5", "The key that opens the atlas: F1-F12 or a letter. Ctrl plus the same key shows or hides the cairns on Icarus Minimap." },
-    { "CAIRNS_ON_MINIMAP", true, "Show the cairns on Icarus Minimap when you start, if you have that mod: true or false." },
+    { "CAIRNS_ON_MINIMAP", true, "Show the cairns on Icarus Minimap, if you have that mod: true or false. The minimap's settings window has a checkbox for it." },
 }
 
 local Cairns = require("cairns")
@@ -28,6 +27,7 @@ local Tracker = require("tracker")
 local Keep = require("keep")
 local Options = require("options")
 local Bar = require("bar")
+local Menu = require("menu")
 
 local function log(msg) print("[IcarusVanillaPlus_CairnAtlas] " .. msg .. "\n") end
 Cairns.log, UI.log, Tracker.log, Identity.log, Fog.log, Keep.log, Options.log = log, log, log, log, log, log, log
@@ -41,8 +41,9 @@ Keep.find(Cairns.file, Cairns.oldFile)      -- moves an older version's file out
 Atlas.fogFile = modDir() .. "\\fog.png"
 
 local cfg = Options.load(modDir(), OPTIONS)
-if not Key[cfg.KEY] then log("unknown KEY in the settings: " .. cfg.KEY .. ", using F5"); cfg.KEY = "F5" end
 local onMinimap = cfg.CAIRNS_ON_MINIMAP
+
+Minimap.tell(onMinimap)
 
 local open = false
 local marks = {}
@@ -79,7 +80,7 @@ local function gather()
     if not valid(world) then return nil end
     local info = {
         pc = pc, world = world, worldId = world:GetAddress(), map = world:GetFName():ToString(),
-        menuOpen = pc.bShowMouseCursor == true,
+        menuOpen = pc.bShowMouseCursor == true and not Menu.isOpen(),
     }
     if valid(pawn) then
         local loc = pawn:K2_GetActorLocation()
@@ -96,7 +97,7 @@ LoopInGameThreadWithDelay(1000, function()
     marks = try("reading cairns", Cairns.get, info.world, info.map, info.x, info.y) or {}
 end)
 
--- Build the hidden atlas bit by bit after you join, so that F5 opens it at once.
+-- Build the hidden atlas bit by bit after you join, so that it opens at once.
 LoopInGameThreadWithDelay(100, function()
     if open or Atlas.isShown() then return end
     local info = try("reading the game", gather)
@@ -132,6 +133,16 @@ local function atlasTick()
     try("atlas", Atlas.update, info, open, marks)
 end
 
+-- The minimap's settings window has a checkbox for the cairns.
+local function readChoice()
+    local wanted = Minimap.wanted()
+    if wanted == nil or wanted == onMinimap then return end
+    onMinimap = wanted
+    Minimap.tell(onMinimap)
+    Options.save("CAIRNS_ON_MINIMAP", onMinimap)
+    log("cairns on the minimap " .. (onMinimap and "ON" or "OFF"))
+end
+
 -- The minimap scrolls smoothly, so its cairns follow every frame, but only while it shows.
 local function minimapTick()
     local view = onMinimap and #marks > 0 and try("finding the minimap", Minimap.view) or nil
@@ -141,8 +152,8 @@ end
 
 local function everyFrame()
     atlasTick()
+    try("reading the choice", readChoice)
     minimapTick()
-    Bar.tell(cfg.KEY, Atlas.isShown())
 end
 if EngineTickAvailable then
     LoopInGameThreadAfterFrames(1, everyFrame)
@@ -150,11 +161,9 @@ else
     LoopInGameThreadWithDelay(16, everyFrame)
 end
 
-RegisterKeyBind(Key[cfg.KEY], function() open = not open end)
-
-RegisterKeyBind(Key[cfg.KEY], { ModifierKey.CONTROL }, function()
-    onMinimap = not onMinimap
-    log("cairns on the minimap " .. (onMinimap and "ON" or "OFF"))
-end)
-
-log("loaded (" .. cfg.KEY .. " opens the atlas)")
+Bar.start()
+Menu.start({ mod = "CairnAtlas", folder = modDir(), log = log, entries = {
+    { id = "atlas", name = "Cairn atlas", icon = "cairn-atlas",
+        showing = function() return open end, choose = function() open = not open end },
+} })
+log("loaded (" .. Menu.key .. " opens the atlas)")
