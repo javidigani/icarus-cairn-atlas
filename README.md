@@ -154,7 +154,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `fog.png` | Written by the mod while you play |
 | `IcarusVanillaPlus_CairnAtlas_cairns.txt`, `IcarusVanillaPlus_CairnAtlas_settings.txt` | In `ue4ss\Mods`: the cairns you have seen, and your settings |
 
-Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player and on a dedicated server. The menu has not been tried in the game yet.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player and on a dedicated server. The menu was tested in single player.
 
 ## How does this mod control performance impact and lag?
 

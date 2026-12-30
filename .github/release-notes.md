@@ -15,4 +15,4 @@ Install it on your own PC. A dedicated server needs nothing installed. The [READ
 
 ## Status
 
-Earlier versions were tested in single player and on a dedicated server. The menu has not been tried in the game yet.
+Earlier versions were tested in single player and on a dedicated server. The menu was tested in single player.
