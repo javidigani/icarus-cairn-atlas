@@ -11,7 +11,7 @@ A map marker mod for the Steam game **Icarus** that shows the stone cairns you n
 - The game itself saves and shares the names, so friends with the mod see the same markers, and the names survive without it.
 - Can also show the cairns on [Icarus Minimap](https://github.com/javidigani/icarus-vanilla-plus-minimap), if you have it (optional).
 
-It only reads game state. It does not change any game file or save data. It writes three files of its own: `IcarusVanillaPlus_CairnAtlas_cairns.txt` and `IcarusVanillaPlus_CairnAtlas_settings.txt` in `ue4ss\Mods`, and `fog.png` in the mod's folder.
+It only reads game state. It does not change any game file or save data. It writes four files of its own: `IcarusVanillaPlus_CairnAtlas_cairns.txt`, `IcarusVanillaPlus_CairnAtlas_settings.txt` and `IcarusVanillaPlus_menu.txt` in `ue4ss\Mods`, and `fog.png` in the mod's folder.
 
 Part of the **Icarus Vanilla+** package: the [Icarus Vanilla+ Mod Manager](https://github.com/javidigani/icarus-vanilla-plus-mod-manager) installs these mods, keeps them up to date and turns each one on or off.
 
@@ -66,7 +66,7 @@ You only copy UE4SS and this mod folder into the game's `Win64` folder by hand.
 3. Copy the `IcarusVanillaPlus_CairnAtlas` folder from this repository into
    `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusVanillaPlus_CairnAtlas\Scripts\main.lua`.
    The `enabled.txt` file inside it turns the mod on.
-4. Start Icarus and load into a prospect. Wait about 30 seconds, then press F5. The map opens with "CAIRN ATLAS" at the top.
+4. Start Icarus and load into a prospect. Wait about 30 seconds, then press F2 and click **Cairn Atlas**, if a menu opens. The map opens with "CAIRN ATLAS" at the top.
 
 A dedicated server needs nothing installed.
 
@@ -84,11 +84,11 @@ The folder was called `IcarusCairnAtlas` before. If you have that one, close Ica
 
 | Key | Action |
 | --- | --- |
-| F5 | Open or close the atlas (a game menu also closes it) |
-| Ctrl+F5 | Show or hide the cairns on the minimap, if you have that mod |
+| F2 | Open or close the menu: **Cairn Atlas** opens or closes the atlas (a game menu also closes it) |
 
-To use another key, change `KEY` in `ue4ss\Mods\IcarusVanillaPlus_CairnAtlas_settings.txt` and restart the game. The file appears after the first start. Pick one the game doesn't use: F3, for
-example, is the game's Take Screenshot key and makes it freeze for a moment.
+With several Vanilla+ mods, F2 opens one round menu for all of them. Move the mouse to **Cairn Atlas** and click. The middle of the menu says what a click does. F2 or Esc closes it without a choice. If this is the only one with something to show, F2 shows and hides it directly, without the menu.
+
+The key is the same for all Vanilla+ mods. To use another one, change `KEY` in `ue4ss\Mods\IcarusVanillaPlus_menu.txt` and restart the game. The file appears after the first start. Pick a key the game doesn't use: F3, for example, is its Take Screenshot key.
 
 To explore a map and name cairns without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
 
@@ -110,11 +110,11 @@ If the mod can't read what you have explored, the whole map stays dark.
 ## Works with Icarus Minimap (optional)
 
 If a version of [Icarus Minimap](https://github.com/javidigani/icarus-vanilla-plus-minimap) that shares its position is installed too,
-the same cairns appear on it. Neither mod needs the other.
+the same cairns appear on it. To hide them there, untick **Cairns on the minimap** in the minimap's settings. Neither mod needs the other.
 
 ## Uninstall
 
-Delete the `IcarusVanillaPlus_CairnAtlas` folder. That also deletes the list of cairns you have seen. The cairns and their names stay in the game.
+Delete the `IcarusVanillaPlus_CairnAtlas` folder. The list of cairns you have seen and your settings stay in the `IcarusVanillaPlus_CairnAtlas_*.txt` files beside it. Delete those too if you don't need them. If you remove all Vanilla+ mods, delete `IcarusVanillaPlus_menu.txt` there too. The cairns and their names stay in the game.
 To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
@@ -133,10 +133,15 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | Path | What it does |
 | --- | --- |
 | `docs/` | Interactive simulation of the atlas, see [docs/README.md](docs/README.md) |
+| `tests/menu_test.lua` | Checks the menu against a small stand-in for the game: `pip install lupa`, then `python tests/run_menu.py` |
 | `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 | `Scripts/main.lua` | Entry point: reads game state, timers, key binds |
 | `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
-| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar when to light this mod's icon |
+| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar that this mod is running |
+| `Scripts/menu.lua`, `Scripts/wheel.lua` | The menu, the same in every Vanilla+ mod that has something to show |
+| `Scripts/fonts.lua` | Finds the game's own fonts |
+| `menu/` | The pictures of the menu |
+| `IcarusVanillaPlus_menu.txt` | In `ue4ss\Mods`: the key that opens the menu |
 | `Scripts/cairns.lua` | Finds named cairns and remembers them |
 | `Scripts/atlas.lua` | Builds and draws the full map |
 | `Scripts/fog.lua`, `Scripts/png.lua` | Reads what you have explored and draws the fog as an image |
@@ -149,7 +154,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `fog.png` | Written by the mod while you play |
 | `IcarusVanillaPlus_CairnAtlas_cairns.txt`, `IcarusVanillaPlus_CairnAtlas_settings.txt` | In `ue4ss\Mods`: the cairns you have seen, and your settings |
 
-Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player and on a dedicated server.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player and on a dedicated server. The menu was tested in single player.
 
 ## How does this mod control performance impact and lag?
 
@@ -158,12 +163,13 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 - **Client-side only.** It runs on your PC and sends nothing to the server or other players. It can't add server lag or network traffic.
 - **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod scans when a map loads, to find existing cairns and the game's map data. After that the game tells it when new ones appear, and it looks them up by name.
 - **Cairns are read once a second.** Never per frame. The cairns file is only written when you join a prospect or a named cairn changes.
-- **The atlas is built ahead of time.** After you join, it is put together in small steps and kept hidden, so F5 only has to show it. In a test on Olympus this took 13 ms in total, and the slowest step took 1 ms. The map uses the game's own textures.
+- **The atlas is built ahead of time.** After you join, it is put together in small steps and kept hidden, so opening it only has to show it. In a test on Olympus this took 13 ms in total, and the slowest step took 1 ms. The map uses the game's own textures.
 - **The fog is drawn in small steps.** Reading and drawing it takes about 3 ms at a time, ten times a second. The image is redrawn only when you have explored something new, and at most every 5 seconds. Loading it took 5 ms in the same test.
 - **Light work while the atlas is open.** It updates ten times a second, not every frame.
 - **Little work while it is closed.** Each frame it only checks whether there is something to show. Cairns on the minimap follow it every frame, but only while the minimap shows and there are cairns to draw.
+- **The menu costs almost nothing while it is closed.** Each frame it only looks whether you pressed the key or chose something. Its pictures are loaded when you first open it in a world.
 - **Read-only.** It never changes game state or save data.
-- **Optional extras can be turned off.** Ctrl+F5 turns the cairns on the minimap off. To start with them off, set `CAIRNS_ON_MINIMAP = false` in `IcarusVanillaPlus_CairnAtlas_settings.txt`.
+- **Optional extras can be turned off.** The cairns on the minimap have a checkbox in the minimap's settings. `CAIRNS_ON_MINIMAP = false` in `IcarusVanillaPlus_CairnAtlas_settings.txt` does the same.
 
 ## License
 

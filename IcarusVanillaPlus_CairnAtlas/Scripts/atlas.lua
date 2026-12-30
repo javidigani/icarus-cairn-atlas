@@ -64,8 +64,8 @@ local function newPlayer(u, z)
 end
 
 -- Building the atlas in one go freezes the game for a moment, mostly from loading the map
--- tiles. So it is built once per world in small steps while you play, kept hidden, and F5
--- only shows it.
+-- tiles. So it is built once per world in small steps while you play, kept hidden, and
+-- the menu only shows it.
 local function start(info, m)
     local vw, vh = UI.screen(info.pc)
     if not vw then return nil end

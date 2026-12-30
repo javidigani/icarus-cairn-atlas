@@ -34,6 +34,7 @@ function Options.load(folder, list, old)
         Options.log(ok and "moved " .. oldPath .. " to " .. path or "could not move " .. oldPath .. ": " .. tostring(err))
         if not ok then path = oldPath end
     end
+    Options.path = path
     local values, defaults, inFile = {}, {}, {}
     for _, o in ipairs(list) do
         defaults[o[1]] = o[2]
@@ -71,6 +72,20 @@ function Options.load(folder, list, old)
         out:close()
     end
     return values, true
+end
+
+-- Changes one setting in the file, after Options.load. The rest of the file stays as it is.
+function Options.save(name, value)
+    local file, err = io.open(Options.path, "rb")
+    if not file then return Options.log("could not save " .. name .. ": " .. tostring(err)) end
+    local text = "\n" .. file:read("a")
+    file:close()
+    local changed, count = text:gsub("(\n[ \t]*" .. name .. "[ \t]*=[ \t]*)[%w_]+", "%1" .. tostring(value), 1)
+    if count == 0 then return Options.log("could not save " .. name .. ": it isn't in " .. Options.path) end
+    file, err = io.open(Options.path, "wb")
+    if not file then return Options.log("could not save " .. name .. ": " .. tostring(err)) end
+    file:write((changed:sub(2)))
+    file:close()
 end
 
 return Options
