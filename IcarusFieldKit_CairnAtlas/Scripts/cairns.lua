@@ -3,7 +3,7 @@
 -- is the cairn's own, saved and shared by the game, so everyone sees the same markers.
 --
 -- A dedicated server only sends cairns within about 1 km, so named cairns you have seen
--- are remembered per prospect in IcarusVanillaPlus_CairnAtlas_cairns.txt in ue4ss\Mods (keep.lua).
+-- are remembered per prospect in IcarusFieldKit_CairnAtlas_cairns.txt in ue4ss\Mods (keep.lua).
 
 local SAME_PLACE = 50         -- a cairn within 50 cm of a remembered one is the same cairn
 local GONE_RADIUS = 30000     -- forget a remembered cairn that is missing within 300 m of you...

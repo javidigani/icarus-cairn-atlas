@@ -3,8 +3,8 @@
 
 local Keep = { log = function(_) end }
 
-local MOD = "IcarusVanillaPlus_CairnAtlas"
-local OLD_MOD = "IcarusCairnAtlas"     -- the folder's name in earlier versions
+local MOD = "IcarusFieldKit_CairnAtlas"
+local OLD_MODS = { "IcarusVanillaPlus_CairnAtlas", "IcarusCairnAtlas" }     -- the folder's names in earlier versions, the latest first
 
 -- The full name of a kept file. folder: the mod's own folder.
 function Keep.path(folder, name)
@@ -27,10 +27,13 @@ function Keep.find(name, old)
     if exists(name) then return name end
     local mods, file = name:match("^(.*)" .. MOD .. "_([^/\\]+)$")
     local places = { name .. ".tmp" }
-    for _, place in ipairs({ mods .. OLD_MOD .. "_" .. file, old, mods .. OLD_MOD .. "/" .. file }) do
+    local function add(place)
         places[#places + 1] = place
         places[#places + 1] = place .. ".tmp"
     end
+    for _, mod in ipairs(OLD_MODS) do add(mods .. mod .. "_" .. file) end
+    if old then add(old) end
+    for _, mod in ipairs(OLD_MODS) do add(mods .. mod .. "/" .. file) end
     for _, from in ipairs(places) do
         if exists(from, from:sub(-4) == ".tmp") then
             local ok, err = os.rename(from, name)
