@@ -1,4 +1,4 @@
--- IcarusVanillaPlus_CairnAtlas
+-- IcarusFieldKit_CairnAtlas
 -- Turns the game's own stone cairns into map markers: give a cairn a name and it appears,
 -- with that name, on an atlas map that the menu (F2) opens and closes.
 -- Works on its own. If the Icarus Minimap mod is installed, the cairns show there too.
@@ -6,11 +6,11 @@
 
 local Renamed = require("renamed")
 if Renamed.oldCopyIsOn(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or ".") then
-    print("[IcarusVanillaPlus_CairnAtlas] " .. Renamed.MESSAGE .. "\n")
+    print("[IcarusFieldKit_CairnAtlas] " .. Renamed.MESSAGE .. "\n")
     return
 end
 
--- What a player can change, in IcarusVanillaPlus_CairnAtlas_settings.txt in ue4ss\Mods (options.lua).
+-- What a player can change, in IcarusFieldKit_CairnAtlas_settings.txt in ue4ss\Mods (options.lua).
 local OPTIONS = {
     { "CAIRNS_ON_MINIMAP", true, "Show the cairns on Icarus Minimap, if you have that mod: true or false. The minimap's settings window has a checkbox for it." },
 }
@@ -29,7 +29,7 @@ local Options = require("options")
 local Bar = require("bar")
 local Menu = require("menu")
 
-local function log(msg) print("[IcarusVanillaPlus_CairnAtlas] " .. msg .. "\n") end
+local function log(msg) print("[IcarusFieldKit_CairnAtlas] " .. msg .. "\n") end
 Cairns.log, UI.log, Tracker.log, Identity.log, Fog.log, Keep.log, Options.log = log, log, log, log, log, log, log
 
 local function modDir()

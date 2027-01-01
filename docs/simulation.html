@@ -128,7 +128,7 @@ function go(x,y){goal={x:Math.max(0,Math.min(M-1,x)),y:Math.max(0,Math.min(M-1,y
  if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
 $('map').addEventListener('click',e=>{const r=$('land').getBoundingClientRect();go((e.clientX-r.left)/r.width*M,(e.clientY-r.top)/r.height*M)});
 $('map').addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();go(me.x+k[0]*250,me.y+k[1]*250)}});
-let away=false;addEventListener('keydown',e=>{if(e.key==='F2'){e.preventDefault();away=!away;$('map').style.visibility=away?'hidden':'';G.say(away?'The map is closed. Press F2 again to open it.':'The map is open again. If you use more Vanilla+ mods, F2 opens a menu instead, where you choose what to show.')}});
+let away=false;addEventListener('keydown',e=>{if(e.key==='F2'){e.preventDefault();away=!away;$('map').style.visibility=away?'hidden':'';G.say(away?'The map is closed. Press F2 again to open it.':'The map is open again. If you use more Field Kit mods, F2 opens a menu instead, where you choose what to show.')}});
 $('build').onclick=()=>{goal=null;const c={id:next++,x:me.x,y:me.y,name:DEFAULT};cairns.unshift(c);list();marks();$('n'+c.id).focus();$('n'+c.id).select();G.did('build')};
 $('list').addEventListener('input',e=>{const c=cairns.find(c=>c.id==e.target.dataset.id);c.name=e.target.value;marks();if(named(c)&&visible(c))G.did('name');else if(!named(c))G.say('The map does not show this cairn, because it has no name of its own. Type a name to show it.')});
 $('list').addEventListener('click',e=>{const x=e.target.dataset.x;if(x){cairns=cairns.filter(c=>c.id!=x);list();marks();G.say('You took that cairn down, so it is no longer on the map or in the list.')}});
